@@ -46,15 +46,16 @@ html, body {
 body.render-mode #shell { position: relative; background: var(--paper); width: 1080px; height: 1920px; }
 
 #stage-wrap {
-  position: absolute; left: 50%; top: 50%;
+  position: absolute; left: 0; top: 0;
   width: 1080px; height: 1920px; flex-shrink: 0;
-  transform-origin: center center;
-  transform: translate(-50%, -50%);
+  transform-origin: 0 0;
   box-shadow: 0 28px 80px rgba(0,0,0,0.58);
   overflow: hidden; background: var(--paper);
 }
 @media (max-width: 768px) {
   #stage-wrap { box-shadow: none; }
+  #cam { perspective: none; }
+  #rig { transform-style: flat; }
 }
 body.render-mode #stage-wrap { left: 0; top: 0; box-shadow: none; transform: none !important; }
 
@@ -126,8 +127,8 @@ body.render-mode #stage-wrap { left: 0; top: 0; box-shadow: none; transform: non
 .line.sans { font-family: 'Jakarta', system-ui, sans-serif; font-weight: 800; }
 .line.mono { font-family: 'SpaceMono', monospace; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.w { display: inline-block; margin: 0 0.14em; position: relative; will-change: transform, opacity; }
-.w .ch { display: inline-block; will-change: transform, opacity; }
+.w { display: inline-block; margin: 0 0.14em; position: relative; }
+.w .ch { display: inline-block; }
 
 .w-mk { padding: 0.04em 0.18em; margin: 0 0.08em; }
 .w-mk .mk {
@@ -158,7 +159,7 @@ body.render-mode #stage-wrap { left: 0; top: 0; box-shadow: none; transform: non
 .stamp.sage { border-color: var(--sage); color: var(--sage); }
 
 .prop {
-  position: absolute; z-index: 3; pointer-events: none; will-change: transform, opacity;
+  position: absolute; z-index: 3; pointer-events: none;
 }
 .prop.front { z-index: 6; }
 
@@ -167,7 +168,6 @@ body.render-mode #stage-wrap { left: 0; top: 0; box-shadow: none; transform: non
   position: absolute; z-index: 3; background: #fffcfa;
   padding: 18px 18px 52px; border-radius: 4px;
   box-shadow: 0 14px 36px rgba(35, 39, 48, 0.18), 0 2px 6px rgba(35, 39, 48, 0.10);
-  will-change: transform, opacity;
 }
 .photo .frame { position: relative; width: 100%; height: 100%; overflow: hidden; background: #dfd3cc; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1142,11 +1142,15 @@ function animWord(a, t) {
   }
 }
 
+const IS_MOBILE = !IS_RENDER && window.matchMedia('(max-width: 768px)').matches;
+
 window.renderAt = function (t) {
   const ct = clamp(t, 0, DUR);
   const c = camAt(ct);
   world.style.transform = `translate(${W / 2 - c.fx * c.z}px, ${H / 2 - c.fy * c.z}px) scale(${c.z})`;
-  document.getElementById('rig').style.transform = `rotateX(${c.rx}deg) rotateY(${c.ry}deg) rotateZ(${c.rz}deg)`;
+  document.getElementById('rig').style.transform = IS_MOBILE
+    ? `rotate(${c.rz}deg)`
+    : `rotateX(${c.rx}deg) rotateY(${c.ry}deg) rotateZ(${c.rz}deg)`;
 
   for (const a of anims) {
     if (a.kind === 'word') {
@@ -1217,15 +1221,19 @@ window.renderAt = function (t) {
 function fitStage() {
   if (IS_RENDER) return;
   const wrap = document.getElementById('stage-wrap');
-  const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const vw = Math.min(window.innerWidth, window.visualViewport ? window.visualViewport.width : window.innerWidth);
+  const vh = Math.min(window.innerHeight, window.visualViewport ? window.visualViewport.height : window.innerHeight);
   const scale = Math.min(vw / W, vh / H);
-  wrap.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  const ox = Math.round((vw - W * scale) / 2);
+  const oy = Math.round((vh - H * scale) / 2);
+  wrap.style.transform = `translate3d(${ox}px, ${oy}px, 0) scale(${scale})`;
 }
 window.addEventListener('resize', fitStage);
-window.addEventListener('orientationchange', fitStage);
+window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
+window.addEventListener('pageshow', fitStage);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
 fitStage();
+setTimeout(fitStage, 150);
 
 window.ready = Promise.all([
   document.fonts.ready,
