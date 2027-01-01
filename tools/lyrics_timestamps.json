@@ -1,0 +1,797 @@
+[
+  {
+    "start": 0.0,
+    "end": 3.12,
+    "text": "KAMU DAPATNYA AKU",
+    "words": [
+      {
+        "w": "KAMU",
+        "s": 0.0,
+        "e": 2.68
+      },
+      {
+        "w": "DAPATNYA",
+        "s": 2.68,
+        "e": 2.68
+      },
+      {
+        "w": "AKU",
+        "s": 2.68,
+        "e": 3.12
+      }
+    ]
+  },
+  {
+    "start": 3.12,
+    "end": 8.28,
+    "text": "Milyar-milyar juta-juta ratus ratus sekian",
+    "words": [
+      {
+        "w": "Milyar",
+        "s": 3.12,
+        "e": 4.22
+      },
+      {
+        "w": "-milyar",
+        "s": 4.22,
+        "e": 4.84
+      },
+      {
+        "w": "juta",
+        "s": 4.84,
+        "e": 5.26
+      },
+      {
+        "w": "-juta",
+        "s": 5.26,
+        "e": 5.98
+      },
+      {
+        "w": "ratus",
+        "s": 5.98,
+        "e": 6.6
+      },
+      {
+        "w": "ratus",
+        "s": 6.6,
+        "e": 7.24
+      },
+      {
+        "w": "sekian",
+        "s": 7.24,
+        "e": 8.28
+      }
+    ]
+  },
+  {
+    "start": 8.28,
+    "end": 13.88,
+    "text": "Kemungkinan orang di dunia kamu dapatnya aku",
+    "words": [
+      {
+        "w": "Kemungkinan",
+        "s": 8.28,
+        "e": 9.5
+      },
+      {
+        "w": "orang",
+        "s": 9.5,
+        "e": 9.96
+      },
+      {
+        "w": "di",
+        "s": 9.96,
+        "e": 10.36
+      },
+      {
+        "w": "dunia",
+        "s": 10.36,
+        "e": 11.18
+      },
+      {
+        "w": "kamu",
+        "s": 11.18,
+        "e": 11.68
+      },
+      {
+        "w": "dapatnya",
+        "s": 11.68,
+        "e": 12.66
+      },
+      {
+        "w": "aku",
+        "s": 12.66,
+        "e": 13.88
+      }
+    ]
+  },
+  {
+    "start": 13.88,
+    "end": 18.94,
+    "text": "Tampang tak seberapa keren juga relatif",
+    "words": [
+      {
+        "w": "Tampang",
+        "s": 13.88,
+        "e": 14.96
+      },
+      {
+        "w": "tak",
+        "s": 14.96,
+        "e": 15.34
+      },
+      {
+        "w": "seberapa",
+        "s": 15.34,
+        "e": 16.68
+      },
+      {
+        "w": "keren",
+        "s": 16.68,
+        "e": 17.16
+      },
+      {
+        "w": "juga",
+        "s": 17.16,
+        "e": 17.76
+      },
+      {
+        "w": "relatif",
+        "s": 17.76,
+        "e": 18.94
+      }
+    ]
+  },
+  {
+    "start": 18.94,
+    "end": 24.78,
+    "text": "Tapi masalah funny, bolehlah skill itu diadu",
+    "words": [
+      {
+        "w": "Tapi",
+        "s": 18.94,
+        "e": 19.5
+      },
+      {
+        "w": "masalah",
+        "s": 19.5,
+        "e": 20.42
+      },
+      {
+        "w": "funny,",
+        "s": 20.42,
+        "e": 21.22
+      },
+      {
+        "w": "bolehlah",
+        "s": 21.64,
+        "e": 22.12
+      },
+      {
+        "w": "skill",
+        "s": 22.12,
+        "e": 22.46
+      },
+      {
+        "w": "itu",
+        "s": 22.46,
+        "e": 23.24
+      },
+      {
+        "w": "diadu",
+        "s": 23.24,
+        "e": 24.78
+      }
+    ]
+  },
+  {
+    "start": 24.78,
+    "end": 30.78,
+    "text": "Penuh senangkan ya jalani ini bersamaku",
+    "words": [
+      {
+        "w": "Penuh",
+        "s": 24.78,
+        "e": 25.46
+      },
+      {
+        "w": "senangkan",
+        "s": 25.46,
+        "e": 26.18
+      },
+      {
+        "w": "ya",
+        "s": 26.18,
+        "e": 26.7
+      },
+      {
+        "w": "jalani",
+        "s": 26.7,
+        "e": 27.88
+      },
+      {
+        "w": "ini",
+        "s": 27.88,
+        "e": 28.72
+      },
+      {
+        "w": "bersamaku",
+        "s": 28.72,
+        "e": 30.78
+      }
+    ]
+  },
+  {
+    "start": 33.06,
+    "end": 41.78,
+    "text": "Meski sering kelakuanku keras kepala ku ganggu",
+    "words": [
+      {
+        "w": "Meski",
+        "s": 33.06,
+        "e": 34.46
+      },
+      {
+        "w": "sering",
+        "s": 34.46,
+        "e": 35.34
+      },
+      {
+        "w": "kelakuanku",
+        "s": 35.34,
+        "e": 37.8
+      },
+      {
+        "w": "keras",
+        "s": 37.8,
+        "e": 38.82
+      },
+      {
+        "w": "kepala",
+        "s": 38.82,
+        "e": 39.92
+      },
+      {
+        "w": "ku",
+        "s": 39.92,
+        "e": 40.3
+      },
+      {
+        "w": "ganggu",
+        "s": 40.3,
+        "e": 41.78
+      }
+    ]
+  },
+  {
+    "start": 46.18,
+    "end": 52.78,
+    "text": "Serta mulia panjang umurnya",
+    "words": [
+      {
+        "w": "Serta",
+        "s": 46.18,
+        "e": 47.58
+      },
+      {
+        "w": "mulia",
+        "s": 47.58,
+        "e": 48.98
+      },
+      {
+        "w": "panjang",
+        "s": 48.98,
+        "e": 50.36
+      },
+      {
+        "w": "umurnya",
+        "s": 50.36,
+        "e": 52.78
+      }
+    ]
+  },
+  {
+    "start": 52.78,
+    "end": 59.78,
+    "text": "Damai sentosa kita bersama",
+    "words": [
+      {
+        "w": "Damai",
+        "s": 52.78,
+        "e": 54.7
+      },
+      {
+        "w": "sentosa",
+        "s": 54.7,
+        "e": 56.36
+      },
+      {
+        "w": "kita",
+        "s": 56.36,
+        "e": 57.34
+      },
+      {
+        "w": "bersama",
+        "s": 57.34,
+        "e": 59.78
+      }
+    ]
+  },
+  {
+    "start": 63.56,
+    "end": 69.78,
+    "text": "Serta mulia panjang umurnya",
+    "words": [
+      {
+        "w": "Serta",
+        "s": 63.56,
+        "e": 64.96
+      },
+      {
+        "w": "mulia",
+        "s": 64.96,
+        "e": 66.36
+      },
+      {
+        "w": "panjang",
+        "s": 66.36,
+        "e": 67.76
+      },
+      {
+        "w": "umurnya",
+        "s": 67.76,
+        "e": 69.78
+      }
+    ]
+  },
+  {
+    "start": 70.84,
+    "end": 78.22,
+    "text": "Damai sentosa kita bersama",
+    "words": [
+      {
+        "w": "Damai",
+        "s": 70.84,
+        "e": 72.14
+      },
+      {
+        "w": "sentosa",
+        "s": 72.14,
+        "e": 73.76
+      },
+      {
+        "w": "kita",
+        "s": 73.76,
+        "e": 74.86
+      },
+      {
+        "w": "bersama",
+        "s": 74.86,
+        "e": 78.22
+      }
+    ]
+  },
+  {
+    "start": 81.22,
+    "end": 86.26,
+    "text": "Milyar-milyar juta-juta ratus ratus sekian",
+    "words": [
+      {
+        "w": "Milyar",
+        "s": 81.22,
+        "e": 82.5
+      },
+      {
+        "w": "-milyar",
+        "s": 82.5,
+        "e": 83.08
+      },
+      {
+        "w": "juta",
+        "s": 83.08,
+        "e": 83.5
+      },
+      {
+        "w": "-juta",
+        "s": 83.5,
+        "e": 84.18
+      },
+      {
+        "w": "ratus",
+        "s": 84.18,
+        "e": 84.78
+      },
+      {
+        "w": "ratus",
+        "s": 84.78,
+        "e": 85.36
+      },
+      {
+        "w": "sekian",
+        "s": 85.36,
+        "e": 86.26
+      }
+    ]
+  },
+  {
+    "start": 86.26,
+    "end": 91.62,
+    "text": "Kemungkinan orang di dunia kamu dapatnya aku",
+    "words": [
+      {
+        "w": "Kemungkinan",
+        "s": 86.26,
+        "e": 87.54
+      },
+      {
+        "w": "orang",
+        "s": 87.54,
+        "e": 87.98
+      },
+      {
+        "w": "di",
+        "s": 87.98,
+        "e": 88.38
+      },
+      {
+        "w": "dunia",
+        "s": 88.38,
+        "e": 89.08
+      },
+      {
+        "w": "kamu",
+        "s": 89.08,
+        "e": 89.62
+      },
+      {
+        "w": "dapatnya",
+        "s": 89.62,
+        "e": 90.5
+      },
+      {
+        "w": "aku",
+        "s": 90.5,
+        "e": 91.62
+      }
+    ]
+  },
+  {
+    "start": 91.62,
+    "end": 96.4,
+    "text": "Badannya belum kekar sementara bisa melar",
+    "words": [
+      {
+        "w": "Badannya",
+        "s": 91.62,
+        "e": 92.9
+      },
+      {
+        "w": "belum",
+        "s": 92.9,
+        "e": 93.52
+      },
+      {
+        "w": "kekar",
+        "s": 93.52,
+        "e": 94.16
+      },
+      {
+        "w": "sementara",
+        "s": 94.16,
+        "e": 95.22
+      },
+      {
+        "w": "bisa",
+        "s": 95.22,
+        "e": 95.78
+      },
+      {
+        "w": "melar",
+        "s": 95.78,
+        "e": 96.4
+      }
+    ]
+  },
+  {
+    "start": 96.4,
+    "end": 98.48,
+    "text": "Tapi hatinya baik",
+    "words": [
+      {
+        "w": "Tapi",
+        "s": 96.4,
+        "e": 96.88
+      },
+      {
+        "w": "hatinya",
+        "s": 96.88,
+        "e": 97.76
+      },
+      {
+        "w": "baik",
+        "s": 97.76,
+        "e": 98.48
+      }
+    ]
+  },
+  {
+    "start": 100.2,
+    "end": 101.6,
+    "text": "Fufufufufufufufu",
+    "words": [
+      {
+        "w": "Fufufufufufufufu",
+        "s": 100.2,
+        "e": 101.6
+      }
+    ]
+  },
+  {
+    "start": 101.6,
+    "end": 108.48,
+    "text": "Penuh senangkan ya jalani ini bersamaku",
+    "words": [
+      {
+        "w": "Penuh",
+        "s": 101.6,
+        "e": 102.54
+      },
+      {
+        "w": "senangkan",
+        "s": 102.54,
+        "e": 103.22
+      },
+      {
+        "w": "ya",
+        "s": 103.22,
+        "e": 103.78
+      },
+      {
+        "w": "jalani",
+        "s": 103.78,
+        "e": 104.98
+      },
+      {
+        "w": "ini",
+        "s": 104.98,
+        "e": 105.82
+      },
+      {
+        "w": "bersamaku",
+        "s": 105.82,
+        "e": 108.48
+      }
+    ]
+  },
+  {
+    "start": 110.16,
+    "end": 119.48,
+    "text": "Meski sering kelakuanku keras kepala ku ganggu",
+    "words": [
+      {
+        "w": "Meski",
+        "s": 110.16,
+        "e": 111.56
+      },
+      {
+        "w": "sering",
+        "s": 111.56,
+        "e": 112.5
+      },
+      {
+        "w": "kelakuanku",
+        "s": 112.5,
+        "e": 114.86
+      },
+      {
+        "w": "keras",
+        "s": 114.86,
+        "e": 115.94
+      },
+      {
+        "w": "kepala",
+        "s": 115.94,
+        "e": 117.02
+      },
+      {
+        "w": "ku",
+        "s": 117.02,
+        "e": 117.4
+      },
+      {
+        "w": "ganggu",
+        "s": 117.4,
+        "e": 119.48
+      }
+    ]
+  },
+  {
+    "start": 123.22,
+    "end": 129.48,
+    "text": "Serta mulia panjang umurnya",
+    "words": [
+      {
+        "w": "Serta",
+        "s": 123.22,
+        "e": 124.62
+      },
+      {
+        "w": "mulia",
+        "s": 124.62,
+        "e": 126.02
+      },
+      {
+        "w": "panjang",
+        "s": 126.02,
+        "e": 127.46
+      },
+      {
+        "w": "umurnya",
+        "s": 127.46,
+        "e": 129.48
+      }
+    ]
+  },
+  {
+    "start": 130.46,
+    "end": 136.48,
+    "text": "Damai sentosa kita bersama",
+    "words": [
+      {
+        "w": "Damai",
+        "s": 130.46,
+        "e": 131.82
+      },
+      {
+        "w": "sentosa",
+        "s": 131.82,
+        "e": 133.38
+      },
+      {
+        "w": "kita",
+        "s": 133.38,
+        "e": 134.48
+      },
+      {
+        "w": "bersama",
+        "s": 134.48,
+        "e": 136.48
+      }
+    ]
+  },
+  {
+    "start": 140.68,
+    "end": 146.48,
+    "text": "Serta mulia panjang umurnya",
+    "words": [
+      {
+        "w": "Serta",
+        "s": 140.68,
+        "e": 142.08
+      },
+      {
+        "w": "mulia",
+        "s": 142.08,
+        "e": 143.48
+      },
+      {
+        "w": "panjang",
+        "s": 143.48,
+        "e": 144.92
+      },
+      {
+        "w": "umurnya",
+        "s": 144.92,
+        "e": 146.48
+      }
+    ]
+  },
+  {
+    "start": 148.08,
+    "end": 154.48,
+    "text": "Damai sentosa kita bersama",
+    "words": [
+      {
+        "w": "Damai",
+        "s": 148.08,
+        "e": 149.48
+      },
+      {
+        "w": "sentosa",
+        "s": 149.48,
+        "e": 150.88
+      },
+      {
+        "w": "kita",
+        "s": 150.88,
+        "e": 151.94
+      },
+      {
+        "w": "bersama",
+        "s": 151.94,
+        "e": 154.48
+      }
+    ]
+  },
+  {
+    "start": 155.48,
+    "end": 162.22,
+    "text": "Sekarang kebinaan ini yang juta-juta ratus",
+    "words": [
+      {
+        "w": "Sekarang",
+        "s": 155.48,
+        "e": 157.18
+      },
+      {
+        "w": "kebinaan",
+        "s": 157.18,
+        "e": 158.78
+      },
+      {
+        "w": "ini",
+        "s": 158.78,
+        "e": 159.28
+      },
+      {
+        "w": "yang",
+        "s": 159.28,
+        "e": 159.92
+      },
+      {
+        "w": "juta",
+        "s": 159.92,
+        "e": 160.64
+      },
+      {
+        "w": "-juta",
+        "s": 160.64,
+        "e": 161.46
+      },
+      {
+        "w": "ratus",
+        "s": 161.46,
+        "e": 162.22
+      }
+    ]
+  },
+  {
+    "start": 162.22,
+    "end": 176.46,
+    "text": "Namun lagi, namun lagi",
+    "words": [
+      {
+        "w": "Namun",
+        "s": 162.22,
+        "e": 163.22
+      },
+      {
+        "w": "lagi,",
+        "s": 163.22,
+        "e": 166.16
+      },
+      {
+        "w": "namun",
+        "s": 166.94,
+        "e": 176.46
+      },
+      {
+        "w": "lagi",
+        "s": 176.46,
+        "e": 176.46
+      }
+    ]
+  },
+  {
+    "start": 182.36,
+    "end": 183.76,
+    "text": "Bersamaku",
+    "words": [
+      {
+        "w": "Bersamaku",
+        "s": 182.36,
+        "e": 183.76
+      }
+    ]
+  }
+]

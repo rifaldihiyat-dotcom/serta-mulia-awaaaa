@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serta Mulia — Untuk Awaaaa</title>
+<style>
+@font-face { font-family: 'Fraunces'; src: url(assets/fonts/Fraunces.ttf) format('truetype'); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: 'Fraunces'; src: url(assets/fonts/Fraunces-Italic.ttf) format('truetype'); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: 'Jakarta'; src: url(assets/fonts/PlusJakartaSans-SemiBold.ttf) format('truetype'); font-weight: 600; }
+@font-face { font-family: 'Jakarta'; src: url(assets/fonts/PlusJakartaSans-ExtraBold.ttf) format('truetype'); font-weight: 800; }
+@font-face { font-family: 'SpaceMono'; src: url(assets/fonts/SpaceMono-Bold.ttf) format('truetype'); font-weight: 700; }
+
+/* Dominant palette extracted from Awaaaa's 15 photos:
+   #2e343c / #17161e (slate ink), #5e4446 (dusty maroon), #848b7f / #a8ba99 (sage),
+   #8c6e5f / #b98c74 (warm mocha), #d7c1b7 / #e7e3df (warm blush-cream paper) */
+:root {
+  --paper: #fae8ef;
+  --paper-deep: #f2d5e0;
+  --ink: #232730;
+  --ink-soft: #5c4c54;
+  --maroon: #823349;
+  --mocha: #8c5e54;
+  --sage: #496650;
+  --rose: #d97a98;
+  --desk: #1c1519;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: var(--desk); color: var(--ink);
+  font-family: 'Jakarta', system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#shell {
+  position: relative; width: 100%; height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #2b262a 0%, #16151b 100%);
+}
+body.render-mode #shell { background: var(--paper); display: block; width: 1080px; height: 1920px; }
+
+#stage-wrap {
+  position: relative; width: 1080px; height: 1920px;
+  transform-origin: center center;
+  box-shadow: 0 28px 80px rgba(0,0,0,0.58);
+  overflow: hidden; background: var(--paper);
+}
+body.render-mode #stage-wrap { box-shadow: none; transform: none !important; }
+
+#view {
+  position: relative; width: 1080px; height: 1920px;
+  overflow: hidden; background: var(--paper); color: var(--ink);
+}
+
+#paper-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(242, 166, 192, 0.28) 0%, transparent 52%),
+    radial-gradient(circle at 82% 85%, rgba(235, 148, 178, 0.24) 0%, transparent 56%),
+    radial-gradient(rgba(130, 51, 73, 0.05) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 30px 30px;
+}
+#paper-vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 12;
+  box-shadow: inset 0 0 190px rgba(176, 94, 124, 0.22);
+}
+#bloom-art {
+  position: absolute; left: 0; top: 0; width: 4320px; height: 3840px;
+  pointer-events: none; z-index: 1;
+}
+
+/* GPU Sakura Particle Layer */
+#sakura-gl {
+  position: absolute; inset: 0; width: 1080px; height: 1920px;
+  pointer-events: none; z-index: 10;
+}
+
+/* Outro framing text (visible during final zoom-out in both live & MP4) */
+#mp4-outro {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 11;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 165px 72px 185px; text-align: center;
+}
+#mp4-outro .mo-kicker {
+  font-family: 'SpaceMono', monospace; font-size: 28px; letter-spacing: 0.16em;
+  color: var(--maroon); text-transform: uppercase; margin-bottom: 14px;
+}
+#mp4-outro .mo-title {
+  font-family: 'Fraunces', serif; font-size: 76px; font-weight: 800; line-height: 1.08; color: var(--ink);
+}
+#mp4-outro .mo-bot {
+  font-family: 'Fraunces', serif; font-style: italic; font-size: 44px; color: var(--ink-soft);
+}
+
+/* Camera & World (4x2 continuous scrapbook map = 4320x3840) */
+#cam { position: absolute; inset: 0; perspective: 1900px; z-index: 5; }
+#rig { position: absolute; inset: 0; transform-origin: 540px 960px; transform-style: preserve-3d; }
+#world { position: absolute; left: 0; top: 0; width: 4320px; height: 3840px; transform-origin: 0 0; }
+.cell { position: absolute; width: 1080px; height: 1920px; z-index: 2; }
+
+.cell::before {
+  content: ""; position: absolute; inset: 44px;
+  border: 2px dashed rgba(94, 68, 70, 0.15); border-radius: 18px; pointer-events: none;
+}
+
+/* Typography & Kinetic Word Effects */
+.line {
+  position: absolute; left: 64px; width: 952px;
+  text-align: center; white-space: nowrap; line-height: 1.06;
+  letter-spacing: -0.02em; z-index: 4;
+}
+.line.serif { font-family: 'Fraunces', Georgia, serif; font-weight: 800; }
+.line.serif-it { font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-style: italic; }
+.line.sans { font-family: 'Jakarta', system-ui, sans-serif; font-weight: 800; }
+.line.mono { font-family: 'SpaceMono', monospace; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.w { display: inline-block; margin: 0 0.14em; position: relative; will-change: transform, opacity; }
+.w .ch { display: inline-block; will-change: transform, opacity; }
+
+.w-mk { padding: 0.04em 0.18em; margin: 0 0.08em; }
+.w-mk .mk {
+  position: absolute; left: 0; right: 0; top: 0.08em; bottom: 0.04em;
+  z-index: 0; transform-origin: left center; border-radius: 8px;
+}
+.w-mk .tx { position: relative; z-index: 1; }
+
+.w-liq { position: relative; }
+.w-liq .liq-base { display: inline-block; color: rgba(140, 98, 77, 0.18); -webkit-text-stroke: 3px #8c624d; }
+.w-liq .liq-fill { position: absolute; left: 0; top: 0; color: #8c624d; pointer-events: none; }
+
+/* Counter, Stamps & Themed Lyric Props */
+.counter-box {
+  position: absolute; left: 84px; width: 912px; top: 148px; z-index: 4;
+  text-align: center; font-family: 'SpaceMono', monospace; font-variant-numeric: tabular-nums;
+}
+.counter-val { font-size: 90px; font-weight: 700; color: var(--maroon); letter-spacing: -0.03em; }
+.counter-sub { font-size: 27px; color: var(--ink-soft); margin-top: 8px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.stamp {
+  position: absolute; z-index: 5; padding: 11px 24px; border: 3px solid var(--maroon);
+  border-radius: 10px; font-family: 'SpaceMono', monospace; font-size: 26px;
+  color: var(--maroon); letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(244, 236, 232, 0.90);
+}
+.stamp.mocha { border-color: var(--mocha); color: #6e4835; }
+.stamp.sage { border-color: var(--sage); color: var(--sage); }
+
+.prop {
+  position: absolute; z-index: 3; pointer-events: none; will-change: transform, opacity;
+}
+.prop.front { z-index: 6; }
+
+/* Polaroid Photos with Washi Tape */
+.photo {
+  position: absolute; z-index: 3; background: #fffcfa;
+  padding: 18px 18px 52px; border-radius: 4px;
+  box-shadow: 0 14px 36px rgba(35, 39, 48, 0.18), 0 2px 6px rgba(35, 39, 48, 0.10);
+  will-change: transform, opacity;
+}
+.photo .frame { position: relative; width: 100%; height: 100%; overflow: hidden; background: #dfd3cc; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .tape {
+  position: absolute; top: -18px; left: 50%; width: 132px; height: 34px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(140, 98, 77, 0.38); border-left: 2px dashed rgba(255,255,255,0.5);
+  border-right: 2px dashed rgba(255,255,255,0.5);
+}
+.photo.tape-sage .tape { background: rgba(77, 102, 80, 0.38); transform: translateX(-50%) rotate(2.5deg); }
+.photo.tape-maroon .tape { background: rgba(126, 53, 69, 0.36); transform: translateX(-50%) rotate(-3deg); }
+.photo.tape-rose .tape { background: rgba(212, 137, 158, 0.44); transform: translateX(-50%) rotate(1.8deg); }
+
+/* World Emblem Cell (0, 1) visible on final zoom-out */
+.emblem-card {
+  position: absolute; left: 100px; top: 360px; width: 880px; height: 1180px;
+  background: #fffcfa; border: 3px solid rgba(46, 52, 60, 0.14); border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(35, 39, 48, 0.12);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 72px; text-align: center;
+}
+.emblem-card .kicker {
+  font-family: 'SpaceMono', monospace; font-size: 32px; letter-spacing: 0.16em;
+  color: var(--maroon); text-transform: uppercase; margin-bottom: 24px;
+}
+.emblem-card .big {
+  font-family: 'Fraunces', serif; font-size: 112px; font-weight: 800; line-height: 1.05;
+  color: var(--ink); margin: 0 0 26px;
+}
+.emblem-card .sub {
+  font-family: 'Fraunces', serif; font-style: italic; font-size: 52px; color: var(--ink-soft);
+}
+
+/* Stage 0: Pre-Show Interactive Gift & Candle */
+#preshow {
+  position: absolute; inset: 0; z-index: 30;
+  background: var(--paper);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 80px 64px; text-align: center;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+#preshow.opening { opacity: 0; transform: scale(1.06); pointer-events: none; }
+#preshow.hidden { display: none; }
+body.render-mode #preshow { display: none !important; }
+
+.pre-kicker {
+  font-family: 'SpaceMono', monospace; font-size: 30px; letter-spacing: 0.16em;
+  color: var(--maroon); text-transform: uppercase; margin-bottom: 20px;
+}
+.pre-title {
+  font-family: 'Fraunces', serif; font-size: 98px; font-weight: 800; line-height: 1.06;
+  color: var(--ink); margin: 0 0 24px;
+}
+.pre-sub {
+  font-size: 38px; color: var(--ink-soft); line-height: 1.45; max-width: 760px; margin: 0 0 72px;
+}
+
+#gift-btn {
+  position: relative; width: 420px; height: 460px;
+  border: none; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 0; outline: none;
+  transition: transform 0.25s ease;
+}
+#gift-btn:hover { transform: translateY(-6px) scale(1.02); }
+#gift-btn:focus-visible { outline: 5px solid var(--maroon); outline-offset: 18px; border-radius: 28px; }
+#gift-btn:disabled { cursor: wait; opacity: 0.7; }
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scaleY(1) rotate(-2deg); }
+  50% { transform: scaleY(1.1) rotate(3deg); }
+}
+.flame { transform-origin: 210px 104px; animation: flameFlicker 1.1s ease-in-out infinite; transition: opacity 0.35s ease, transform 0.35s ease; }
+#gift-btn.blown .flame { animation: none; opacity: 0; transform: scale(0.2) translateY(-16px); }
+.smoke { opacity: 0; transition: opacity 0.4s ease, transform 0.7s ease; }
+#gift-btn.blown .smoke { opacity: 0.85; transform: translateY(-48px); }
+.lid { transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 210px 218px; }
+#gift-btn.blown .lid { transform: translateY(-44px) rotate(-8deg); }
+
+.pre-cta {
+  margin-top: 56px; padding: 26px 56px; border-radius: 14px;
+  background: var(--ink); color: var(--paper);
+  font-family: 'Jakarta', sans-serif; font-size: 36px; font-weight: 800;
+  border: none; cursor: pointer; min-height: 88px;
+  box-shadow: 0 14px 32px rgba(35, 39, 48, 0.22);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.pre-cta:hover { background: var(--maroon); transform: translateY(-2px); }
+.pre-cta:focus-visible { outline: 5px solid var(--maroon); outline-offset: 8px; }
+
+#status-msg {
+  margin-top: 28px; min-height: 44px; font-size: 30px; color: var(--ink-soft);
+}
+#status-msg.error { color: #9c2330; font-weight: 700; }
+
+/* Stage 2: Post-Show Card */
+#outro-card {
+  position: absolute; inset: 0; z-index: 25;
+  background: rgba(244, 236, 232, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 64px; opacity: 0; pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+#outro-card.show { opacity: 1; pointer-events: auto; }
+body.render-mode #outro-card { display: none !important; }
+
+.card-inner {
+  width: 100%; max-width: 860px; background: #fffcfa;
+  border: 2px solid rgba(46, 52, 60, 0.14); border-radius: 26px;
+  padding: 84px 64px; text-align: center;
+  box-shadow: 0 28px 70px rgba(35, 39, 48, 0.18);
+}
+.card-inner .kicker {
+  font-family: 'SpaceMono', monospace; font-size: 28px; letter-spacing: 0.16em;
+  color: var(--maroon); text-transform: uppercase; margin-bottom: 20px;
+}
+.card-inner h2 {
+  font-family: 'Fraunces', serif; font-size: 86px; font-weight: 800; line-height: 1.08;
+  margin: 0 0 26px; color: var(--ink);
+}
+.card-inner p {
+  font-family: 'Fraunces', serif; font-style: italic; font-size: 42px; line-height: 1.4;
+  color: var(--ink-soft); margin: 0 0 56px;
+}
+.card-actions { display: flex; flex-direction: column; gap: 22px; align-items: center; }
+.btn-primary, .btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 560px; min-height: 92px; padding: 22px 40px;
+  border-radius: 14px; font-family: 'Jakarta', sans-serif; font-size: 34px; font-weight: 800;
+  text-decoration: none; cursor: pointer; border: 3px solid transparent;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.btn-primary { background: var(--maroon); color: #fffcfa; }
+.btn-primary:hover { background: #662936; transform: translateY(-2px); }
+.btn-secondary { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn-secondary:hover { background: var(--paper-deep); transform: translateY(-2px); }
+.btn-primary:focus-visible, .btn-secondary:focus-visible { outline: 5px solid var(--rose); outline-offset: 6px; }
+
+/* Floating Playback Controls */
+#hud {
+  position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); z-index: 40;
+  display: flex; gap: 10px; padding: 8px 12px; border-radius: 14px;
+  background: rgba(35, 39, 48, 0.86); backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+}
+#hud.visible { opacity: 1; pointer-events: auto; }
+body.render-mode #hud { display: none !important; }
+#hud button, #hud a {
+  min-width: 44px; min-height: 44px; padding: 8px 14px;
+  border: none; border-radius: 10px; background: rgba(244, 236, 232, 0.14);
+  color: #f4ece8; font-family: 'Jakarta', sans-serif; font-size: 14px; font-weight: 700;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+}
+#hud button:hover, #hud a:hover { background: rgba(126, 53, 69, 0.9); }
+#hud button:focus-visible, #hud a:focus-visible { outline: 2px solid #f4ece8; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flame { animation: none; }
+  #preshow, #outro-card, .lid, .smoke { transition: none; }
+}
+</style>
+</head>
+<body>
+<div id="shell">
+  <div id="stage-wrap">
+    <div id="view">
+      <div id="paper-bg"></div>
+      <div id="cam"><div id="rig"><div id="world"></div></div></div>
+      <canvas id="sakura-gl" width="1080" height="1920"></canvas>
+      <div id="mp4-outro" aria-hidden="true">
+        <div class="mo-top">
+          <div class="mo-kicker">Serta Mulia</div>
+          <div class="mo-title">Selamat Ulang Tahun, Awaaaa</div>
+        </div>
+        <div class="mo-bot">Panjang umurnya, damai sentosa selalu.</div>
+      </div>
+      <div id="paper-vignette"></div>
+
+      <!-- Stage 0: Pre-Show Gift & Candle -->
+      <section id="preshow" aria-label="Pembuka kado ulang tahun untuk Awaaaa">
+        <div class="pre-kicker">Untuk Awaaaa</div>
+        <h1 class="pre-title">Serta Mulia</h1>
+        <p class="pre-sub">Tiup lilinnya atau buka kadonya dulu buat mulai.</p>
+
+        <button id="gift-btn" type="button" aria-label="Tiup lilin dan buka kado ulang tahun untuk Awaaaa">
+          <svg width="420" height="440" viewBox="0 0 420 440" fill="none" aria-hidden="true">
+            <g class="smoke" stroke="#7a6d6e" stroke-width="5" stroke-linecap="round">
+              <path d="M210 92 C202 72, 220 56, 208 34"/>
+              <path d="M222 86 C230 68, 214 54, 226 36" stroke-opacity="0.6"/>
+            </g>
+            <g class="flame">
+              <path d="M210 38 C228 66, 234 90, 210 108 C186 90, 192 66, 210 38 Z" fill="#E39B2D"/>
+              <path d="M210 62 C220 78, 222 92, 210 104 C198 92, 200 78, 210 62 Z" fill="#FFF3C4"/>
+            </g>
+            <rect x="207" y="106" width="6" height="16" rx="3" fill="#232730"/>
+            <rect x="194" y="120" width="32" height="86" rx="8" fill="#FFFCFA" stroke="#232730" stroke-width="5"/>
+            <path d="M196 142 L224 134 M196 164 L224 156 M196 186 L224 178" stroke="#7E3545" stroke-width="5"/>
+            <g class="lid">
+              <rect x="74" y="206" width="272" height="58" rx="12" fill="#7E3545" stroke="#232730" stroke-width="6"/>
+              <rect x="188" y="206" width="44" height="58" fill="#D4899E" stroke="#232730" stroke-width="5"/>
+              <path d="M190 206 C150 170, 128 192, 166 206 Z" fill="#D4899E" stroke="#232730" stroke-width="5"/>
+              <path d="M230 206 C270 170, 292 192, 254 206 Z" fill="#D4899E" stroke="#232730" stroke-width="5"/>
+            </g>
+            <rect x="90" y="264" width="240" height="154" rx="12" fill="#E8DAD3" stroke="#232730" stroke-width="6"/>
+            <rect x="188" y="264" width="44" height="154" fill="#D4899E" stroke="#232730" stroke-width="5"/>
+            <ellipse cx="210" cy="426" rx="132" ry="10" fill="rgba(35,39,48,0.16)"/>
+          </svg>
+        </button>
+
+        <button id="start-cta" class="pre-cta" type="button">Tiup Lilin &amp; Buka Kado</button>
+        <div id="status-msg" role="status" aria-live="polite">Menyiapkan foto dan lagu...</div>
+      </section>
+
+      <!-- Stage 2: Post-Show Card -->
+      <section id="outro-card" aria-label="Kartu ucapan ulang tahun">
+        <div class="card-inner">
+          <div class="kicker">Serta Mulia</div>
+          <h2>Selamat Ulang Tahun, Awaaaa</h2>
+          <p>Panjang umurnya, damai sentosa selalu.</p>
+          <div class="card-actions">
+            <a id="dl-btn" class="btn-primary" href="out/serta_mulia_awaaaa.mp4" download="serta_mulia_awaaaa.mp4">Download Video (MP4)</a>
+            <button id="replay-btn" class="btn-secondary" type="button">Putar Ulang</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<nav id="hud" aria-label="Kontrol pemutar">
+  <button id="btn-play" type="button" aria-label="Jeda atau lanjutkan">Jeda</button>
+  <button id="btn-mute" type="button" aria-label="Bisukan atau nyalakan suara">Suara</button>
+  <button id="btn-restart" type="button" aria-label="Mulai ulang dari awal">Ulang</button>
+  <a href="out/serta_mulia_awaaaa.mp4" download="serta_mulia_awaaaa.mp4" aria-label="Unduh video MP4">MP4</a>
+</nav>
+
+<audio id="bgm" preload="auto" src="assets/audio/serta-mulia.mp3"></audio>
+
+<script>
+const IS_RENDER = new URLSearchParams(location.search).get('render') === '1';
+if (IS_RENDER) document.body.classList.add('render-mode');
+
+const W = 1080, H = 1920;
+const SONG_OFFSET = 2.60;
+const DUR = 102.0;
+
+// Dominant photo palette tokens
+const INK    = ['#232730', '#c4bab5'];
+const MAROON = ['#7e3545', '#421822'];
+const MOCHA  = ['#8c624d', '#4a3125'];
+const SAGE   = ['#4d6650', '#263628'];
+const WHITE  = ['#fffcfa', '#5a5052'];
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const EASE = {
+  linear: u => u,
+  sineInOut: u => -(Math.cos(Math.PI * u) - 1) / 2,
+  cubicOut: u => 1 - Math.pow(1 - u, 3),
+  cubicInOut: u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
+  quartOut: u => 1 - Math.pow(1 - u, 4),
+  quintInOut: u => u < 0.5 ? 16 * Math.pow(u, 5) : 1 - Math.pow(-2 * u + 2, 5) / 2,
+  expoOut: u => u === 1 ? 1 : 1 - Math.pow(2, -10 * u),
+  expoInOut: u => u === 0 ? 0 : u === 1 ? 1 : u < 0.5 ? Math.pow(2, 20 * u - 10) / 2 : (2 - Math.pow(2, -20 * u + 10)) / 2,
+  circOut: u => Math.sqrt(1 - Math.pow(u - 1, 2)),
+  backOut: u => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); },
+};
+
+function extrudeShadow(col, depth) {
+  const p = [];
+  for (let i = 1; i <= depth; i++) p.push(`${i}px ${i}px 0 ${col[1]}`);
+  return p.join(', ');
+}
+
+// Inline editorial SVG illustrations matched to each lyric's theme
+const PROPS_SVG = {
+  globe: `<svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+    <circle cx="55" cy="55" r="44" stroke="#7e3545" stroke-width="3.5" fill="#fffcfa" fill-opacity="0.7"/>
+    <ellipse cx="55" cy="55" rx="22" ry="44" stroke="#7e3545" stroke-width="2.5"/>
+    <path d="M12 55h86M20 33h70M20 77h70" stroke="#7e3545" stroke-width="2.5"/>
+    <circle cx="72" cy="40" r="6" fill="#4d6650"/>
+  </svg>`,
+  trophy: `<svg width="104" height="112" viewBox="0 0 104 112" fill="none">
+    <path d="M26 18h52v26c0 16-11 28-26 28S26 60 26 44V18z" fill="#e8dad3" stroke="#232730" stroke-width="4"/>
+    <path d="M26 26H12c0 15 6 24 14 26M78 26h14c0 15-6 24-14 26" stroke="#232730" stroke-width="4" stroke-linecap="round"/>
+    <path d="M52 72v18M34 90h36v12H34z" fill="#7e3545" stroke="#232730" stroke-width="4"/>
+    <text x="52" y="49" text-anchor="middle" font-family="SpaceMono" font-size="22" font-weight="700" fill="#7e3545">#1</text>
+  </svg>`,
+  cloud: `<svg width="128" height="82" viewBox="0 0 128 82" fill="none">
+    <path d="M32 64h66a18 18 0 0 0 2-36 26 26 0 0 0-50-6 20 20 0 0 0-18 42z" fill="#fffcfa" stroke="#5a5052" stroke-width="3.5"/>
+    <path d="M46 72l-4 8M64 72l-4 8M82 72l-4 8" stroke="#7e3545" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  flower: `<svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+    <g transform="translate(48 48)">
+      <ellipse rx="11" ry="22" cy="-20" fill="#e8b3c2" stroke="#7e3545" stroke-width="2.5"/>
+      <ellipse rx="11" ry="22" cy="-20" transform="rotate(72)" fill="#e8b3c2" stroke="#7e3545" stroke-width="2.5"/>
+      <ellipse rx="11" ry="22" cy="-20" transform="rotate(144)" fill="#e8b3c2" stroke="#7e3545" stroke-width="2.5"/>
+      <ellipse rx="11" ry="22" cy="-20" transform="rotate(216)" fill="#e8b3c2" stroke="#7e3545" stroke-width="2.5"/>
+      <ellipse rx="11" ry="22" cy="-20" transform="rotate(288)" fill="#e8b3c2" stroke="#7e3545" stroke-width="2.5"/>
+      <circle r="10" fill="#8c624d"/>
+    </g>
+  </svg>`,
+  partyHat: `<svg width="112" height="126" viewBox="0 0 112 126" fill="none">
+    <path d="M56 20L18 112c24 10 52 10 76 0L56 20z" fill="#7e3545" stroke="#232730" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M42 54l34 10M30 82l54 14" stroke="#e8b3c2" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="56" cy="18" r="11" fill="#d4899e" stroke="#232730" stroke-width="3.5"/>
+  </svg>`,
+  cake: `<svg width="128" height="132" viewBox="0 0 128 132" fill="none">
+    <path d="M64 12c7 11 9 20 0 26-9-6-7-15 0-26z" fill="#e39b2d"/>
+    <rect x="59" y="38" width="10" height="24" rx="3" fill="#fffcfa" stroke="#232730" stroke-width="3.5"/>
+    <rect x="26" y="62" width="76" height="30" rx="8" fill="#e8b3c2" stroke="#232730" stroke-width="4"/>
+    <path d="M28 74c10 8 18-8 28 0s18-8 28 0 16-8 16 0" stroke="#7e3545" stroke-width="4" fill="none"/>
+    <rect x="16" y="92" width="96" height="28" rx="8" fill="#e8dad3" stroke="#232730" stroke-width="4"/>
+    <path d="M10 122h108" stroke="#232730" stroke-width="5" stroke-linecap="round"/>
+  </svg>`,
+  bunting: `<svg width="920" height="118" viewBox="0 0 920 118" fill="none">
+    <path d="M16 18 Q 460 92 904 18" stroke="#232730" stroke-width="3.5" fill="none"/>
+    <polygon points="88,30 144,39 110,88" fill="#7e3545" stroke="#232730" stroke-width="3"/>
+    <polygon points="184,44 242,50 208,100" fill="#d4899e" stroke="#232730" stroke-width="3"/>
+    <polygon points="286,54 346,58 314,108" fill="#4d6650" stroke="#232730" stroke-width="3"/>
+    <polygon points="392,59 452,60 422,112" fill="#8c624d" stroke="#232730" stroke-width="3"/>
+    <polygon points="498,60 558,57 530,110" fill="#7e3545" stroke="#232730" stroke-width="3"/>
+    <polygon points="604,54 662,48 638,102" fill="#d4899e" stroke="#232730" stroke-width="3"/>
+    <polygon points="706,44 764,36 742,90" fill="#4d6650" stroke="#232730" stroke-width="3"/>
+    <polygon points="804,31 858,22 838,76" fill="#8c624d" stroke="#232730" stroke-width="3"/>
+  </svg>`,
+  dumbbell: `<svg width="110" height="58" viewBox="0 0 110 58" fill="none">
+    <rect x="26" y="24" width="58" height="10" rx="4" fill="#5a5052" stroke="#232730" stroke-width="3"/>
+    <rect x="14" y="10" width="14" height="38" rx="5" fill="#232730"/>
+    <rect x="4"  y="16" width="10" height="26" rx="4" fill="#7e3545"/>
+    <rect x="82" y="10" width="14" height="38" rx="5" fill="#232730"/>
+    <rect x="96" y="16" width="10" height="26" rx="4" fill="#7e3545"/>
+  </svg>`,
+  heart: `<svg width="88" height="82" viewBox="0 0 88 82" fill="none">
+    <path d="M44 74 C44 74 10 52 10 28 C10 15 20 8 31 8 C38 8 42 12 44 17 C46 12 50 8 57 8 C68 8 78 15 78 28 C78 52 44 74 44 74 Z" fill="#d4899e" stroke="#7e3545" stroke-width="4"/>
+  </svg>`,
+  notes: `<svg width="94" height="90" viewBox="0 0 94 90" fill="none">
+    <path d="M32 64V22l44-10v42" stroke="#7e3545" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="22" cy="66" rx="12" ry="9" fill="#7e3545"/>
+    <ellipse cx="66" cy="56" rx="12" ry="9" fill="#7e3545"/>
+  </svg>`,
+  leaf: `<svg width="86" height="86" viewBox="0 0 86 86" fill="none">
+    <path d="M18 70 C20 28, 46 14, 74 16 C70 46, 54 68, 18 70 Z" fill="#a8ba99" stroke="#4d6650" stroke-width="3.5"/>
+    <path d="M18 70 C36 52, 52 36, 70 20" stroke="#4d6650" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+};
+
+// 7 lyric stations mapped to 4x2 continuous scrapbook world
+const STATIONS = [
+  // S1 (0,0): Act 1 - Probabilitas
+  { c: 0, r: 0,
+    counter: { t0: 0.40, tPeak: 5.20, tDrop: 9.40, tOne: 10.30 },
+    props: [
+      { kind: 'globe',  x: 875, y: 58,  rot: 8,  t: 1.2, bob: 5 },
+      { kind: 'flower', x: 96,  y: 790, rot: -12, t: 6.2, bob: 4 },
+    ],
+    lines: [
+      { y: 345, s: 78, cls: 'sans', fx: 'stagger', words: [['MILYAR-MILYAR', 0.52]] },
+      { y: 440, s: 74, cls: 'sans', fx: 'stagger', words: [['JUTA-JUTA', 2.24]] },
+      { y: 530, s: 58, cls: 'sans', fx: 'fadeup',  words: [['RATUS-RATUS', 3.38], ['SEKIAN', 4.64]] },
+      { y: 635, s: 52, cls: 'serif-it', fx: 'split', words: [['Kemungkinan', 5.68], ['orang', 6.90], ['di', 7.36], ['dunia', 7.76]] },
+      { y: 725, s: 82, cls: 'serif', fx: 'stagger', words: [['kamu', 8.58], ['dapatnya', 9.08], ['AKU', 10.06, WHITE, 'marker', '#7e3545']] },
+    ],
+    photos: [
+      { src: '01_taman_senyum.jpg', x: 76,  y: 940, w: 560, h: 430, rot: -4, t: 5.68, pos: '50% 35%', tape: 'tape-sage' },
+      { src: '02_peace_abu.jpg',    x: 520, y: 1120, w: 470, h: 590, rot: 4,  t: 10.06, pos: '50% 30%', tape: 'tape-maroon' },
+    ] },
+
+  // S2 (1,0): Act 2 - Self-Roast Kocak
+  { c: 1, r: 0,
+    stamp: { text: 'FUNNY : 100/10', x: 590, y: 845, rot: -6, t: 18.2, cls: 'stamp' },
+    props: [
+      { kind: 'trophy', x: 110, y: 730, rot: -10, t: 19.6, bob: 5 },
+      { kind: 'flower', x: 860, y: 455, rot: 14,  t: 17.9, bob: 4 },
+    ],
+    lines: [
+      { y: 200, s: 66, cls: 'sans', fx: 'split',   words: [['TAMPANG', 11.28], ['TAK', 12.36], ['SEBERAPA', 12.74]] },
+      { y: 292, s: 64, cls: 'sans', fx: 'stagger', words: [['KEREN', 14.08], ['JUGA', 14.56], ['RELATIF', 15.16]] },
+      { y: 405, s: 54, cls: 'serif-it', fx: 'fadeup', words: [['tapi', 16.34], ['masalah', 16.90]] },
+      { y: 480, s: 146, cls: 'serif', col: MAROON, fx: 'blurbounce', words: [['FUNNY', 17.82]] },
+      { y: 655, s: 56, cls: 'sans', fx: 'stagger', words: [['BOLEHLAH', 19.04], ['SKILL', 19.52], ['ITU', 19.86]] },
+      { y: 735, s: 124, cls: 'sans', col: MOCHA, fx: 'extrude', words: [['DIADU', 20.64]] },
+    ],
+    photos: [
+      { src: '03_kelas_maroon_pose.jpg',   x: 74,  y: 970, w: 480, h: 520, rot: -5, t: 14.08, pos: '55% 40%', zoom: 1.15, tape: 'tape-maroon' },
+      { src: '04_kelas_maroon_senyum.jpg', x: 500, y: 1140, w: 490, h: 530, rot: 4,  t: 17.82, pos: '50% 40%', zoom: 1.15, tape: 'tape-rose' },
+    ] },
+
+  // S3 (2,0): Act 3 - Jujur & Hangat
+  { c: 2, r: 0,
+    props: [
+      { kind: 'leaf',  x: 84,  y: 350, rot: -14, t: 25.4, bob: 4 },
+      { kind: 'cloud', x: 830, y: 755, rot: 6,   t: 35.4, bob: 5 },
+      { kind: 'heart', x: 870, y: 365, rot: 12,  t: 26.4, bob: 4 },
+    ],
+    lines: [
+      { y: 210, s: 64, cls: 'serif', fx: 'fadeup', words: [['Penuh', 22.18], ['senang', 22.86], ['kan', 23.58], ['ya', 23.78]] },
+      { y: 300, s: 66, cls: 'serif-it', fx: 'fadeup', words: [['jalani', 24.10], ['ini', 25.28]] },
+      { y: 392, s: 108, cls: 'serif', col: SAGE, fx: 'wave', words: [['BERSAMAKU', 26.12]] },
+      { y: 560, s: 56, cls: 'sans', fx: 'split', words: [['MESKI', 30.46], ['SERING', 31.86], ['KELAKUANKU', 32.74]] },
+      { y: 650, s: 72, cls: 'sans', fx: 'stagger', words: [['KERAS', 35.20, WHITE, 'marker', '#7e3545'], ['KEPALAKU', 36.22, WHITE, 'marker', '#7e3545']] },
+      { y: 760, s: 72, cls: 'serif-it', col: INK, fx: 'fadeup', words: [['ganggu...', 37.70]] },
+    ],
+    photos: [
+      { src: '06_kelas_almet_senyum.jpg', x: 70,  y: 960, w: 580, h: 430, rot: -3, t: 26.12, pos: '50% 35%', tape: 'tape-sage' },
+      { src: '08_hijab_cokelat.jpg',      x: 430, y: 1240, w: 570, h: 470, rot: 4,  t: 35.20, pos: '50% 30%', tape: '' },
+    ] },
+
+  // S4 (3,0): Act 4 - Doa Chorus 1 (Party hat, birthday cake, flowers)
+  { c: 3, r: 0,
+    stamp: { text: 'UNTUK AWAAAA', x: 355, y: 128, rot: -2, t: 40.50, cls: 'stamp mocha' },
+    props: [
+      { kind: 'partyHat', x: 108, y: 135, rot: -18, t: 43.7, bob: 4, front: true },
+      { kind: 'cake',     x: 840, y: 620, rot: 5,   t: 46.5, bob: 4, front: true },
+      { kind: 'flower',   x: 860, y: 130, rot: 14,  t: 44.2, bob: 5 },
+      { kind: 'leaf',     x: 86,  y: 660, rot: -20, t: 50.4, bob: 4 },
+    ],
+    lines: [
+      { y: 245, s: 118, cls: 'serif', col: MAROON, fx: 'split-expand', words: [['SERTA', 43.58], ['MULIA', 44.98]] },
+      { y: 395, s: 96,  cls: 'serif', col: MOCHA,  fx: 'liquid', words: [['PANJANG', 46.38], ['UMURNYA', 47.76]] },
+      { y: 535, s: 88,  cls: 'serif-it', col: INK, fx: 'fadeup', words: [['Damai', 50.18], ['sentosa', 52.10]] },
+      { y: 650, s: 64,  cls: 'sans', col: SAGE, fx: 'stagger', words: [['KITA', 53.76], ['BERSAMA', 54.74]] },
+    ],
+    photos: [
+      { src: '05_taman_senyum_lebar.jpg', x: 74,  y: 830, w: 610, h: 460, rot: -3, t: 44.98, pos: '50% 35%', tape: 'tape-rose' },
+      { src: '11_balon_emas.jpg',         x: 520, y: 1080, w: 480, h: 660, rot: 4,  t: 52.10, pos: '55% 35%', tape: 'tape-maroon' },
+    ] },
+
+  // S5 (3,1): Act 5 - Montase Kenangan Chorus 2 (Bunting flags + flowers, generous top margin so SERTA MULIA never clips)
+  { c: 3, r: 1,
+    props: [
+      { kind: 'bunting', x: 80,  y: 78,   rot: 0,   t: 60.8, bob: 2, front: true },
+      { kind: 'flower',  x: 840, y: 1380, rot: 12,  t: 68.5, bob: 5 },
+      { kind: 'leaf',    x: 80,  y: 1170, rot: -18, t: 64.0, bob: 4 },
+    ],
+    lines: [
+      { y: 215, s: 108, cls: 'serif', col: MOCHA,  fx: 'outline', words: [['SERTA', 60.96], ['MULIA', 62.36]] },
+      { y: 350, s: 74,  cls: 'sans',  col: INK,    fx: 'stagger', words: [['PANJANG', 63.76], ['UMURNYA', 65.16]] },
+      { y: 455, s: 82,  cls: 'serif-it', col: MAROON, fx: 'split', words: [['Damai', 68.24], ['sentosa', 69.54]] },
+      { y: 560, s: 58,  cls: 'sans',  col: SAGE,   fx: 'fadeup',  words: [['KITA', 71.16], ['BERSAMA', 72.26]] },
+    ],
+    photos: [
+      { src: '07_kelas_almet_peace.jpg',  x: 68,  y: 710, w: 500, h: 400, rot: -4, t: 62.36, pos: '50% 35%', tape: 'tape-sage' },
+      { src: '09_kelas_maroon_tegak.jpg', x: 470, y: 955, w: 530, h: 400, rot: 4,  t: 68.24, pos: '50% 35%', tape: 'tape-maroon' },
+      { src: '10_ultra_milk.jpg',         x: 120, y: 1265, w: 560, h: 420, rot: -3, t: 72.26, pos: '50% 35%', tape: 'tape-rose' },
+    ] },
+
+  // S6 (2,1): Act 6 - Callback
+  { c: 2, r: 1,
+    props: [
+      { kind: 'globe',  x: 84,  y: 150, rot: -8, t: 79.0, bob: 4 },
+      { kind: 'flower', x: 900, y: 365, rot: 16, t: 86.6, bob: 4 },
+    ],
+    lines: [
+      { y: 185, s: 74, cls: 'sans', fx: 'stagger', words: [['MILYAR-MILYAR', 78.62]] },
+      { y: 275, s: 70, cls: 'sans', fx: 'stagger', words: [['JUTA-JUTA', 80.48]] },
+      { y: 360, s: 56, cls: 'sans', fx: 'fadeup',  words: [['RATUS-RATUS', 81.58], ['SEKIAN', 82.76]] },
+      { y: 455, s: 50, cls: 'serif-it', fx: 'split', words: [['Kemungkinan', 83.66], ['orang', 84.94], ['di', 85.38], ['dunia', 85.78]] },
+      { y: 540, s: 78, cls: 'serif', fx: 'stagger', words: [['kamu', 86.48], ['dapatnya', 87.02], ['AKU', 87.90, WHITE, 'marker', '#7e3545']] },
+    ],
+    photos: [
+      { src: '12_strip_bintang_senyum.jpg', x: 100, y: 740, w: 420, h: 860, rot: -4, t: 80.48, pos: '50% 50%', tape: 'tape-maroon' },
+      { src: '13_strip_putih_peace.jpg',    x: 550, y: 800, w: 420, h: 860, rot: 4,  t: 87.90, pos: '50% 50%', tape: 'tape-sage' },
+    ] },
+
+  // S7 (1,1): Act 7 - Punchline Penutup (Dumbbell, Heart, Music Notes)
+  { c: 1, r: 1,
+    props: [
+      { kind: 'dumbbell', x: 845, y: 275, rot: 14,  t: 90.9, bob: 4 },
+      { kind: 'heart',    x: 86,  y: 590, rot: -12, t: 94.4, bob: 5, front: true },
+      { kind: 'notes',    x: 850, y: 635, rot: 8,   t: 97.6, bob: 6, front: true },
+    ],
+    lines: [
+      { y: 185, s: 64, cls: 'sans', fx: 'stagger', words: [['BADANNYA', 89.02], ['BELUM', 90.30], ['KEKAR', 90.92]] },
+      { y: 275, s: 58, cls: 'sans', fx: 'fadeup',  words: [['SEMENTARA', 91.56], ['BISA', 92.62]] },
+      { y: 352, s: 132, cls: 'sans', col: MAROON, fx: 'stretch', words: [['MELAR', 93.18]] },
+      { y: 510, s: 76, cls: 'serif', fx: 'stagger', words: [['tapi', 93.80], ['HATINYA', 94.28, WHITE, 'marker', '#8c624d'], ['BAIK', 95.16, WHITE, 'marker', '#4d6650']] },
+      { y: 640, s: 82, cls: 'serif-it', col: MAROON, fx: 'wave', words: [['fu-fu-fu-fu-fu', 97.60]] },
+    ],
+    photos: [
+      { src: '14_strip_bintang_lembut.jpg', x: 74,  y: 810, w: 390, h: 820, rot: -4, t: 90.92, pos: '50% 50%', tape: 'tape-rose' },
+      { src: '15_golden_hour_peace.jpg',    x: 470, y: 1020, w: 540, h: 480, rot: 4,  t: 95.16, pos: '50% 35%', tape: 'tape-maroon' },
+    ] },
+];
+
+const cx = st => st.c * W + W / 2;
+const cy = st => st.r * H;
+
+// Build continuous scrapbook world
+const world = document.getElementById('world');
+const anims = [];
+
+// Giant botanical sakura line-art drawn progressively across the 4320x3840 world (fully revealed on final zoom-out)
+function buildBloomArt() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.id = 'bloom-art';
+  svg.setAttribute('viewBox', '0 0 4320 3840');
+  svg.setAttribute('fill', 'none');
+
+  // Helper to generate a 5-petal sakura flower path centered at (cx, cy) with radius R
+  function sakuraPaths(cx, cy, R, rotDeg, tStart, tEnd, strokeW, fillTint) {
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('transform', `translate(${cx} ${cy}) rotate(${rotDeg})`);
+    const step = (tEnd - tStart) / 6;
+    for (let k = 0; k < 5; k++) {
+      const a = (k * 72 - 90) * Math.PI / 180;
+      const aL = a - 0.44, aR = a + 0.44, aN = a;
+      const rMid = R * 0.72, rTip = R, rNotch = R * 0.84;
+      const x1 = Math.cos(aL) * rMid, y1 = Math.sin(aL) * rMid;
+      const x2 = Math.cos(aL + 0.14) * rTip, y2 = Math.sin(aL + 0.14) * rTip;
+      const xn = Math.cos(aN) * rNotch, yn = Math.sin(aN) * rNotch;
+      const x3 = Math.cos(aR - 0.14) * rTip, y3 = Math.sin(aR - 0.14) * rTip;
+      const x4 = Math.cos(aR) * rMid, y4 = Math.sin(aR) * rMid;
+      const d = `M 0 0 C ${x1.toFixed(1)} ${y1.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}, ${xn.toFixed(1)} ${yn.toFixed(1)} C ${x3.toFixed(1)} ${y3.toFixed(1)}, ${x4.toFixed(1)} ${y4.toFixed(1)}, 0 0`;
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('stroke', '#c46487');
+      p.setAttribute('stroke-width', String(strokeW));
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+      p.setAttribute('stroke-opacity', '0.42');
+      p.setAttribute('fill', fillTint);
+      p.setAttribute('fill-opacity', '0');
+      g.appendChild(p);
+      anims.push({ kind: 'draw', el: p, t0: tStart + k * step, t1: tStart + (k + 1.4) * step, fillMax: 0.13 });
+
+      // Inner petal vein line
+      const vx = Math.cos(a) * R * 0.62, vy = Math.sin(a) * R * 0.62;
+      const v = document.createElementNS(ns, 'path');
+      v.setAttribute('d', `M ${(Math.cos(a)*R*0.14).toFixed(1)} ${(Math.sin(a)*R*0.14).toFixed(1)} Q ${(Math.cos(a+0.08)*R*0.38).toFixed(1)} ${(Math.sin(a+0.08)*R*0.38).toFixed(1)} ${vx.toFixed(1)} ${vy.toFixed(1)}`);
+      v.setAttribute('stroke', '#c46487');
+      v.setAttribute('stroke-width', String(Math.max(3, strokeW * 0.45)));
+      v.setAttribute('stroke-opacity', '0.32');
+      v.setAttribute('stroke-linecap', 'round');
+      g.appendChild(v);
+      anims.push({ kind: 'draw', el: v, t0: tStart + (k + 0.5) * step, t1: tStart + (k + 1.5) * step, fillMax: 0 });
+    }
+    // Stamen ring in center
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('r', String(Math.round(R * 0.11)));
+    c.setAttribute('stroke', '#823349');
+    c.setAttribute('stroke-width', String(Math.max(4, strokeW * 0.6)));
+    c.setAttribute('stroke-opacity', '0.42');
+    c.setAttribute('fill', '#e89bb5');
+    c.setAttribute('fill-opacity', '0');
+    g.appendChild(c);
+    anims.push({ kind: 'draw', el: c, t0: tEnd - step, t1: tEnd, fillMax: 0.22 });
+    svg.appendChild(g);
+  }
+
+  // Sweeping botanical branches across the whole 4x2 canvas
+  const branches = [
+    ['M 120 3560 C 780 2820, 1420 2320, 2160 1920 C 2880 1520, 3540 1060, 4200 320', 0.5, 58, 9],
+    ['M 220 420 C 980 860, 1520 1320, 2160 1920 C 2820 2480, 3420 2960, 4120 3440', 12, 78, 7],
+    ['M 1040 1580 C 1340 1120, 1740 720, 2320 420', 22, 52, 5],
+    ['M 3180 2280 C 2860 2780, 2420 3220, 1840 3540', 55, 88, 5],
+  ];
+  for (const [d, t0, t1, sw] of branches) {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('stroke', '#b86280');
+    p.setAttribute('stroke-width', String(sw));
+    p.setAttribute('stroke-opacity', '0.32');
+    p.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(p);
+    anims.push({ kind: 'draw', el: p, t0, t1, fillMax: 0 });
+  }
+
+  // 1 Giant centerpiece sakura flower + 4 quadrant blooms that complete before zoom-out
+  sakuraPaths(2160, 1920, 1480, -12, 28, 98.5, 10, '#f2a7c0');
+  sakuraPaths(760,  780,  520,  18,  2,  20,   6,  '#f5b7cc');
+  sakuraPaths(3560, 740,  560, -22,  36, 62,   6,  '#f5b7cc');
+  sakuraPaths(3520, 3040, 520,  14,  60, 82,   6,  '#f5b7cc');
+  sakuraPaths(880,  3020, 500, -16,  78, 96,   6,  '#f5b7cc');
+
+  world.appendChild(svg);
+  // Initialize exact dash lengths once mounted
+  for (const a of anims) {
+    if (a.kind === 'draw') {
+      const len = a.el.getTotalLength ? a.el.getTotalLength() : 2000;
+      a.len = len;
+      a.el.style.strokeDasharray = `${len.toFixed(1)}`;
+      a.el.style.strokeDashoffset = `${len.toFixed(1)}`;
+    }
+  }
+}
+buildBloomArt();
+
+const embCell = document.createElement('div');
+embCell.className = 'cell';
+embCell.style.left = '0px'; embCell.style.top = H + 'px';
+embCell.innerHTML = `<div class="emblem-card">
+  <div class="kicker">Serta Mulia</div>
+  <div class="big">Awaaaa</div>
+  <div class="sub">Panjang umurnya,<br>damai sentosa selalu.</div>
+</div>`;
+world.appendChild(embCell);
+
+for (const st of STATIONS) {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.style.left = st.c * W + 'px';
+  cell.style.top = st.r * H + 'px';
+
+  if (st.counter) {
+    const box = document.createElement('div');
+    box.className = 'counter-box';
+    box.innerHTML = `<div class="counter-val">0</div><div class="counter-sub">kemungkinan di dunia</div>`;
+    cell.appendChild(box);
+    anims.push({ kind: 'counter', el: box, valEl: box.firstChild, cfg: st.counter });
+  }
+
+  if (st.stamp) {
+    const s = st.stamp;
+    const el = document.createElement('div');
+    el.className = s.cls;
+    el.textContent = s.text;
+    el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+    cell.appendChild(el);
+    anims.push({ kind: 'stamp', el, s });
+  }
+
+  if (st.props) {
+    for (const pr of st.props) {
+      const el = document.createElement('div');
+      el.className = 'prop' + (pr.front ? ' front' : '');
+      el.style.left = pr.x + 'px'; el.style.top = pr.y + 'px';
+      el.innerHTML = PROPS_SVG[pr.kind] || '';
+      cell.appendChild(el);
+      anims.push({ kind: 'prop', el, pr });
+    }
+  }
+
+  for (const p of st.photos) {
+    const el = document.createElement('div');
+    el.className = 'photo ' + (p.tape || '');
+    Object.assign(el.style, { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' });
+    const imgStyle = `object-position:${p.pos};${p.zoom ? `transform:scale(${p.zoom});` : ''}`;
+    el.innerHTML = `<div class="tape"></div><div class="frame"><img src="assets/photos/${p.src}" alt="" style="${imgStyle}"></div>`;
+    cell.appendChild(el);
+    anims.push({ kind: 'photo', el, p });
+  }
+
+  for (const ln of st.lines) {
+    const el = document.createElement('div');
+    el.className = 'line ' + (ln.cls || 'sans');
+    el.style.top = ln.y + 'px';
+    el.style.fontSize = ln.s + 'px';
+    for (const [txt, t, wc, wfx, mkCol] of ln.words) {
+      const col = wc || ln.col || INK;
+      const fx = wfx || ln.fx || 'stagger';
+      const sp = document.createElement('span');
+      sp.className = 'w';
+      const item = { kind: 'word', el: sp, t, fx, col, s: ln.s };
+      if (fx === 'marker') {
+        sp.classList.add('w-mk');
+        sp.innerHTML = `<span class="mk" style="background:${mkCol || '#7e3545'}"></span><span class="tx">${txt}</span>`;
+        sp.style.color = col[0];
+        item.mk = sp.firstChild;
+      } else if (fx === 'wave') {
+        sp.style.color = col[0];
+        sp.innerHTML = [...txt].map(c => `<span class="ch">${c}</span>`).join('');
+        item.chars = [...sp.querySelectorAll('.ch')];
+      } else if (fx === 'liquid') {
+        sp.classList.add('w-liq');
+        sp.innerHTML = `<span class="liq-base">${txt}</span><span class="liq-fill">${txt}</span>`;
+        item.base = sp.firstChild;
+        item.fill = sp.lastChild;
+      } else {
+        sp.textContent = txt;
+        sp.style.color = col[0];
+        if (fx === 'outline') {
+          sp.style.webkitTextStroke = `${Math.max(3, Math.round(ln.s / 34))}px #232730`;
+          sp.style.paintOrder = 'stroke fill';
+        }
+      }
+      el.appendChild(sp);
+      anims.push(item);
+    }
+    cell.appendChild(el);
+  }
+  world.appendChild(cell);
+}
+
+// GPU WebGL Sakura Petal Particle Renderer (deterministic on t, small delicate petals + tiny 5-petal blossoms)
+const sakuraRenderer = (() => {
+  const canvas = document.getElementById('sakura-gl');
+  const COUNT = 68;
+  function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  const seeds = [];
+  for (let i = 0; i < COUNT; i++) {
+    seeds.push({
+      x0: hash(i * 5 + 1),
+      y0: hash(i * 5 + 2),
+      vy: 0.044 + hash(i * 5 + 3) * 0.056,
+      vx: -0.014 + hash(i * 5 + 4) * 0.030,
+      size: 11 + hash(i * 5 + 5) * 9, // delicate 11-20px petals
+      phase: hash(i * 7 + 11) * Math.PI * 2,
+      spin: (hash(i * 7 + 13) - 0.5) * 2.5,
+      tint: hash(i * 7 + 17),
+    });
+  }
+
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (gl) {
+    const vs = `
+      attribute vec4 a_seed1; // x0, y0, vx, vy
+      attribute vec4 a_seed2; // size, phase, spin, tint
+      uniform float u_time;
+      varying float v_rot;
+      varying float v_flip;
+      varying float v_tint;
+      void main() {
+        float t = u_time;
+        float y = fract(a_seed1.y + t * a_seed1.w);
+        float sway = sin(t * 1.15 + a_seed2.y) * 0.048;
+        float x = fract(a_seed1.x + t * a_seed1.z + sway);
+        vec2 ndc = vec2(x * 2.0 - 1.0, 1.0 - y * 2.0);
+        gl_Position = vec4(ndc, 0.0, 1.0);
+        gl_PointSize = a_seed2.x * 2.1;
+        v_rot = a_seed2.y + t * a_seed2.z;
+        v_flip = 0.52 + 0.48 * cos(t * 1.9 + a_seed2.y * 1.7);
+        v_tint = a_seed2.w;
+      }
+    `;
+    const fs = `
+      precision mediump float;
+      varying float v_rot;
+      varying float v_flip;
+      varying float v_tint;
+      void main() {
+        vec2 p = (gl_PointCoord - 0.5) * 2.0;
+        float c = cos(v_rot), s = sin(v_rot);
+        vec2 q = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
+        float alpha = 0.0;
+        vec3 col;
+        if (v_tint > 0.78) {
+          // Delicate 5-petal mini sakura blossom
+          float ang = atan(q.y, q.x);
+          float r = length(q);
+          float pet = 0.54 + 0.30 * cos(5.0 * ang);
+          alpha = smoothstep(pet + 0.08, pet - 0.12, r) * 0.82;
+          float center = smoothstep(0.24, 0.08, r);
+          col = mix(vec3(0.93, 0.56, 0.70), vec3(0.75, 0.28, 0.44), center);
+        } else {
+          // Single notched sakura petal with 3D tumble flip
+          q.x /= max(0.36, v_flip);
+          float r = length(vec2(q.x * 1.32, q.y * 0.94));
+          float notch = smoothstep(0.0, 0.28, abs(q.x)) * 0.24;
+          float shape = r + (q.y < 0.0 ? (0.24 - notch) * (-q.y) : 0.0);
+          alpha = smoothstep(0.86, 0.58, shape) * 0.86;
+          vec3 c1 = vec3(0.95, 0.62, 0.74);
+          vec3 c2 = vec3(0.82, 0.38, 0.54);
+          col = mix(c1, c2, v_tint * 0.7 + (q.y * 0.5 + 0.5) * 0.3);
+        }
+        if (alpha < 0.02) discard;
+        gl_FragColor = vec4(col * alpha, alpha);
+      }
+    `;
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      return sh;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const b1 = new Float32Array(COUNT * 4), b2 = new Float32Array(COUNT * 4);
+    seeds.forEach((s, i) => {
+      b1.set([s.x0, s.y0, s.vx, s.vy], i * 4);
+      b2.set([s.size, s.phase, s.spin, s.tint], i * 4);
+    });
+    const bindAttr = (name, data) => {
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, name);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
+    };
+    bindAttr('a_seed1', b1);
+    bindAttr('a_seed2', b2);
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.viewport(0, 0, W, H);
+
+    return t => {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uTime, t);
+      gl.drawArrays(gl.POINTS, 0, COUNT);
+    };
+  }
+
+  // Fallback 2D renderer if WebGL context is unavailable
+  const ctx = canvas.getContext('2d');
+  return t => {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of seeds) {
+      const y = ((s.y0 + t * s.vy) % 1) * H;
+      const x = (((s.x0 + t * s.vx + Math.sin(t * 1.15 + s.phase) * 0.045) % 1) + 1) % 1 * W;
+      const rot = s.phase + t * s.spin;
+      const flip = 0.55 + 0.45 * Math.cos(t * 1.8 + s.phase * 1.7);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(flip, 1);
+      ctx.fillStyle = s.tint > 0.5 ? 'rgba(242,194,209,0.72)' : 'rgba(218,145,168,0.65)';
+      ctx.beginPath();
+      ctx.moveTo(0, -s.size * 0.65);
+      ctx.bezierCurveTo(s.size * 0.6, -s.size * 0.9, s.size * 0.75, s.size * 0.4, 0, s.size * 0.75);
+      ctx.bezierCurveTo(-s.size * 0.75, s.size * 0.4, -s.size * 0.6, -s.size * 0.9, 0, -s.size * 0.65);
+      ctx.fill();
+      ctx.restore();
+    }
+  };
+})();
+
+// Camera Keyframes (checked so no headline ever clips top/bottom/side edges)
+const [S1, S2, S3, S4, S5, S6, S7] = STATIONS;
+const P = (st, dx, fy, z, rx = 0, ry = 0, rz = 0) => ({ fx: cx(st) + dx, fy: cy(st) + fy, z, rx, ry, rz });
+
+const CAM_KEYS = [
+  // Station 1: Probabilitas
+  { t: 0.00,  ...P(S1,   0,  340, 1.32,  2,  4, -1.6) },
+  { t: 1.40,  ...P(S1,   0,  420, 1.18,  0,  1, -0.8), ease: 'expoOut' },
+  { t: 5.70,  ...P(S1, -15,  720, 1.04,  1,  2, -1.0), ease: 'sineInOut' },
+  { t: 9.80,  ...P(S1,  12,  820, 1.06, -2, -2,  1.4), ease: 'backOut' },
+  { t: 10.90, ...P(S1,   0,  960, 0.97,  0,  0,  0.0), ease: 'circOut' },
+
+  // Station 2: Self-Roast Kocak
+  { t: 12.10, ...P(S2,   0,  420, 1.18,  0, -3,  1.6), ease: 'expoInOut', dip: 0.22, bank: [6, -8, -2.4] },
+  { t: 15.20, ...P(S2, -15,  700, 1.04,  2,  2, -1.2), ease: 'cubicInOut' },
+  { t: 18.00, ...P(S2,   0,  640, 1.12, -2, -2,  2.0), ease: 'backOut' },
+  { t: 20.80, ...P(S2,   0,  890, 1.02, -1,  1, -1.0), ease: 'expoOut' },
+  { t: 21.85, ...P(S2,   0,  960, 0.97,  0,  0,  0.0), ease: 'sineInOut' },
+
+  // Station 3: Jujur & Hangat
+  { t: 23.20, ...P(S3,   0,  420, 1.16,  0,  3, -1.4), ease: 'expoInOut', dip: 0.22, bank: [6, 8, 2.2] },
+  { t: 26.80, ...P(S3, -12,  700, 1.04,  1,  2, -1.0), ease: 'sineInOut' },
+  { t: 31.80, ...P(S3,  10,  800, 1.02, -1, -2,  1.0), ease: 'cubicInOut' },
+  { t: 35.80, ...P(S3,   0,  860, 1.06, -2,  0, -1.4), ease: 'backOut' },
+  { t: 38.60, ...P(S3,   0,  960, 0.97,  0,  0,  0.0), ease: 'sineInOut' },
+
+  // Station 4: Doa Chorus 1
+  { t: 41.60, ...P(S4,   0,  400, 1.14,  2, -2,  1.0), ease: 'quintInOut', dip: 0.26, bank: [5, -7, -2.0] },
+  { t: 45.20, ...P(S4,   0,  520, 1.08,  0,  0,  0.0), ease: 'expoOut' },
+  { t: 48.20, ...P(S4, -10,  680, 1.02,  1,  1, -0.8), ease: 'sineInOut' },
+  { t: 52.80, ...P(S4,  12,  950, 0.97,  0, -1,  0.6), ease: 'cubicInOut' },
+  { t: 58.20, ...P(S4,   0,  950, 0.95,  0,  0,  0.0), ease: 'sineInOut' },
+
+  // Station 5: Montase Chorus 2 (kept centered so SERTA MULIA + bunting + 3 photos never clip)
+  { t: 61.80, ...P(S5,   0,  450, 1.12, -2,  2, -1.2), ease: 'expoInOut', dip: 0.24, bank: [-7, 4, 2.0] },
+  { t: 64.50, ...P(S5, -20,  760, 1.02,  1,  2, -0.8), ease: 'cubicInOut' },
+  { t: 69.00, ...P(S5,  20,  900, 0.98, -1, -2,  1.0), ease: 'sineInOut' },
+  { t: 73.00, ...P(S5,   0,  945, 0.95,  1,  1, -0.6), ease: 'cubicInOut' },
+  { t: 76.60, ...P(S5,   0,  950, 0.95,  0,  0,  0.0), ease: 'sineInOut' },
+
+  // Station 6: Callback
+  { t: 79.40, ...P(S6,   0,  430, 1.16,  0,  3,  1.4), ease: 'expoInOut', dip: 0.24, bank: [6, 8, -2.4] },
+  { t: 82.80, ...P(S6, -15,  720, 1.02,  1,  2, -1.0), ease: 'cubicInOut' },
+  { t: 87.95, ...P(S6,  10,  810, 1.06, -2, -2,  1.6), ease: 'backOut' },
+  { t: 88.90, ...P(S6,   0,  960, 0.96,  0,  0,  0.0), ease: 'circOut' },
+
+  // Station 7: Punchline
+  { t: 89.80, ...P(S7,   0,  430, 1.16,  0,  3, -1.4), ease: 'expoInOut', dip: 0.22, bank: [6, 8, 2.2] },
+  { t: 93.30, ...P(S7,   0,  510, 1.12, -2,  0,  1.8), ease: 'backOut' },
+  { t: 95.60, ...P(S7,  12,  890, 1.00,  1, -2, -0.8), ease: 'cubicInOut' },
+  { t: 98.40, ...P(S7,   0,  945, 0.96,  0,  0,  0.0), ease: 'sineInOut' },
+
+  // Final Pull-out to Full 4x2 Scrapbook World
+  { t: 101.20, fx: 2160, fy: 1920, z: 0.245, rx: 0, ry: 0, rz: 0, ease: 'quintInOut' },
+  { t: 102.00, fx: 2160, fy: 1920, z: 0.250, rx: 0, ry: 0, rz: 0, ease: 'sineInOut' },
+];
+
+function camAt(t) {
+  if (t <= CAM_KEYS[0].t) return { ...CAM_KEYS[0] };
+  let i = 0;
+  while (i < CAM_KEYS.length - 2 && t >= CAM_KEYS[i + 1].t) i++;
+  const a = CAM_KEYS[i], b = CAM_KEYS[i + 1];
+  const u = clamp((t - a.t) / (b.t - a.t));
+  const e = (EASE[b.ease] || EASE.cubicInOut)(u);
+  const bump = Math.sin(Math.PI * u);
+  const dip = b.dip || 0, bank = b.bank || [0, 0, 0];
+  const br = t >= 99.0 ? Math.max(0, 1 - (t - 99.0) / 1.5) : 1;
+  return {
+    fx: lerp(a.fx, b.fx, e) + br * 3.5 * Math.sin(t * 1.6),
+    fy: lerp(a.fy, b.fy, e) + br * 3.5 * Math.cos(t * 1.2),
+    z:  lerp(a.z, b.z, e) * (1 - dip * bump),
+    rx: lerp(a.rx, b.rx, e) + bank[0] * bump,
+    ry: lerp(a.ry, b.ry, e) + bank[1] * bump,
+    rz: lerp(a.rz, b.rz, e) + bank[2] * bump + br * 0.22 * Math.sin(t * 1.1),
+  };
+}
+
+function animWord(a, t) {
+  const el = a.el, t0 = a.t;
+  if (t < t0) { el.style.opacity = 0; return; }
+  const dt = t - t0;
+  if (a.fx === 'stagger') {
+    const u = clamp(dt / 0.30);
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.12));
+    el.style.transform = `translateY(${lerp(28, 0, EASE.quartOut(u))}px) scale(${lerp(1.12, 1, EASE.backOut(u))})`;
+  } else if (a.fx === 'fadeup') {
+    const u = clamp(dt / 0.38);
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.22));
+    el.style.transform = `translateY(${lerp(30, 0, EASE.cubicOut(u))}px)`;
+  } else if (a.fx === 'split' || a.fx === 'split-expand') {
+    const u = clamp(dt / 0.34), e = EASE.expoOut(u);
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.12));
+    el.style.clipPath = `inset(${Math.round((1 - e) * 100)}% -10% -18% -10%)`;
+    el.style.transform = `translateY(${lerp(34, 0, e)}px)`;
+    if (a.fx === 'split-expand') {
+      const eu = EASE.sineInOut(clamp((dt - 0.3) / 3.2));
+      el.style.letterSpacing = `${lerp(-0.02, 0.05, eu).toFixed(3)}em`;
+    }
+  } else if (a.fx === 'marker') {
+    const u = clamp(dt / 0.30);
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.10));
+    el.style.transform = `translateY(${lerp(18, 0, EASE.quartOut(u))}px) scale(${lerp(1.10, 1, EASE.backOut(u))})`;
+    a.mk.style.transform = `scaleX(${EASE.expoOut(clamp((dt - 0.04) / 0.32))})`;
+  } else if (a.fx === 'extrude') {
+    const u = clamp(dt / 0.38);
+    const d = Math.max(1, Math.round(9 * EASE.backOut(u)));
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.10));
+    el.style.transform = `translate(${-d * 0.3}px, ${-d * 0.3 + lerp(24, 0, EASE.quartOut(u))}px) scale(${lerp(1.18, 1, EASE.backOut(u))})`;
+    el.style.textShadow = extrudeShadow(a.col, d);
+  } else if (a.fx === 'outline') {
+    const u = clamp(dt / 0.40);
+    const d = Math.max(1, Math.round(7 * EASE.expoOut(u)));
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.12));
+    el.style.transform = `scale(${lerp(1.16, 1, EASE.backOut(u))}) translateY(${lerp(22, 0, EASE.quartOut(u))}px)`;
+    el.style.textShadow = extrudeShadow(a.col, d);
+  } else if (a.fx === 'wave') {
+    el.style.opacity = 1;
+    a.chars.forEach((ch, idx) => {
+      const cd = dt - idx * 0.03;
+      if (cd < 0) { ch.style.opacity = 0; return; }
+      const u = clamp(cd / 0.30);
+      const enterY = lerp(30, 0, EASE.backOut(u));
+      const floatY = Math.sin(t * 4.2 - idx * 0.65) * 6 * EASE.cubicOut(u);
+      ch.style.opacity = EASE.cubicOut(clamp(cd / 0.10));
+      ch.style.transform = `translateY(${enterY + floatY}px)`;
+    });
+  } else if (a.fx === 'blurbounce') {
+    const u = clamp(dt / 0.34);
+    const b = Math.max(0, lerp(9, 0, EASE.expoOut(u)));
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.12));
+    el.style.filter = b > 0.2 ? `blur(${b.toFixed(1)}px)` : 'none';
+    el.style.transform = `scale(${lerp(0.76, 1, EASE.backOut(u))}) translateY(${lerp(24, 0, EASE.quartOut(u))}px)`;
+  } else if (a.fx === 'liquid') {
+    const u = clamp(dt / 0.32);
+    const fu = clamp((dt - 0.05) / 0.85);
+    const fillPct = Math.round((1 - EASE.cubicInOut(fu)) * 100);
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.12));
+    el.style.transform = `scale(${lerp(1.12, 1, EASE.backOut(u))})`;
+    a.fill.style.clipPath = `inset(${fillPct}% 0 0 0)`;
+  } else if (a.fx === 'stretch') {
+    const u = clamp(dt / 0.45);
+    const sx = lerp(0.85, 1.18, EASE.backOut(u));
+    const sy = lerp(1.12, 0.94, EASE.cubicOut(u));
+    el.style.opacity = EASE.cubicOut(clamp(dt / 0.10));
+    el.style.transform = `scaleX(${sx}) scaleY(${sy})`;
+  }
+}
+
+window.renderAt = function (t) {
+  const ct = clamp(t, 0, DUR);
+  const c = camAt(ct);
+  world.style.transform = `translate(${W / 2 - c.fx * c.z}px, ${H / 2 - c.fy * c.z}px) scale(${c.z})`;
+  document.getElementById('rig').style.transform = `rotateX(${c.rx}deg) rotateY(${c.ry}deg) rotateZ(${c.rz}deg)`;
+
+  for (const a of anims) {
+    if (a.kind === 'word') {
+      animWord(a, ct);
+    } else if (a.kind === 'photo') {
+      const p = a.p;
+      if (ct < p.t) { a.el.style.opacity = 0; continue; }
+      const u = clamp((ct - p.t) / 0.48);
+      const sc = lerp(0.78, 1, EASE.backOut(u));
+      const rot = lerp(p.rot + 7, p.rot, EASE.cubicOut(u));
+      const ty = lerp(46, 0, EASE.quartOut(u));
+      a.el.style.opacity = EASE.cubicOut(clamp((ct - p.t) / 0.18));
+      a.el.style.transform = `translateY(${ty}px) rotate(${rot}deg) scale(${sc})`;
+    } else if (a.kind === 'stamp') {
+      const s = a.s;
+      if (ct < s.t) { a.el.style.opacity = 0; continue; }
+      const u = clamp((ct - s.t) / 0.28);
+      a.el.style.opacity = EASE.cubicOut(clamp((ct - s.t) / 0.10));
+      a.el.style.transform = `rotate(${s.rot}deg) scale(${lerp(1.45, 1, EASE.backOut(u))})`;
+    } else if (a.kind === 'prop') {
+      const pr = a.pr;
+      if (ct < pr.t) { a.el.style.opacity = 0; continue; }
+      const u = clamp((ct - pr.t) / 0.42);
+      const bob = Math.sin(ct * 2.4 + pr.t) * (pr.bob || 4) * EASE.cubicOut(u);
+      const sc = lerp(0.55, 1, EASE.backOut(u));
+      a.el.style.opacity = EASE.cubicOut(clamp((ct - pr.t) / 0.16));
+      a.el.style.transform = `translateY(${bob}px) rotate(${pr.rot}deg) scale(${sc})`;
+    } else if (a.kind === 'draw') {
+      const u = clamp((ct - a.t0) / (a.t1 - a.t0));
+      const e = EASE.cubicInOut(u);
+      a.el.style.strokeDashoffset = (a.len * (1 - e)).toFixed(1);
+      if (a.fillMax > 0) {
+        const fu = clamp((ct - (a.t1 - 1.5)) / 2.2);
+        a.el.setAttribute('fill-opacity', (a.fillMax * EASE.cubicOut(fu)).toFixed(3));
+      }
+    } else if (a.kind === 'counter') {
+      const { t0, tPeak, tDrop, tOne } = a.cfg;
+      if (ct < t0) { a.el.style.opacity = 0; continue; }
+      a.el.style.opacity = EASE.cubicOut(clamp((ct - t0) / 0.25));
+      let val = 0;
+      if (ct < tPeak) {
+        val = Math.round(lerp(0, 8100000000, EASE.expoOut(clamp((ct - t0) / (tPeak - t0)))));
+      } else if (ct < tDrop) {
+        val = 8100000000;
+      } else {
+        const du = EASE.expoInOut(clamp((ct - tDrop) / (tOne - tDrop)));
+        val = Math.max(1, Math.round(lerp(8100000000, 1, du)));
+      }
+      a.valEl.textContent = val === 1 ? '1' : val.toLocaleString('id-ID');
+      a.valEl.style.color = val === 1 ? '#4d6650' : '#7e3545';
+      a.el.lastChild.textContent = val === 1 ? 'kamu dapatnya aku' : 'kemungkinan di dunia';
+    }
+  }
+
+  // Render GPU sakura petals deterministically at time ct
+  sakuraRenderer(ct);
+
+  const mo = document.getElementById('mp4-outro');
+  if (ct >= 99.6) {
+    const mu = clamp((ct - 99.6) / 1.4);
+    mo.style.opacity = EASE.cubicOut(mu);
+    mo.style.transform = `translateY(${lerp(18, 0, EASE.quartOut(mu))}px)`;
+  } else {
+    mo.style.opacity = 0;
+  }
+};
+
+function fitStage() {
+  if (IS_RENDER) return;
+  const wrap = document.getElementById('stage-wrap');
+  const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+  wrap.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+window.ready = Promise.all([
+  document.fonts.ready,
+  ...[...document.images].map(i => i.decode().catch(() => {})),
+]);
+
+if (!IS_RENDER) {
+  const bgm = document.getElementById('bgm');
+  const preshow = document.getElementById('preshow');
+  const giftBtn = document.getElementById('gift-btn');
+  const startCta = document.getElementById('start-cta');
+  const statusMsg = document.getElementById('status-msg');
+  const outroCard = document.getElementById('outro-card');
+  const hud = document.getElementById('hud');
+  const btnPlay = document.getElementById('btn-play');
+  const btnMute = document.getElementById('btn-mute');
+  const btnRestart = document.getElementById('btn-restart');
+  const replayBtn = document.getElementById('replay-btn');
+
+  let playing = false, rafId = 0, fallbackStart = 0, useFallbackClock = false;
+
+  giftBtn.disabled = true;
+  startCta.disabled = true;
+  window.ready.then(() => {
+    giftBtn.disabled = false;
+    startCta.disabled = false;
+    statusMsg.textContent = 'Siap dibuka.';
+  });
+
+  function currentT() {
+    if (useFallbackClock) return Math.max(0, (performance.now() - fallbackStart) / 1000);
+    return Math.max(0, bgm.currentTime - SONG_OFFSET);
+  }
+
+  function tick() {
+    if (!playing) return;
+    const t = currentT();
+    if (!useFallbackClock && t > DUR - 2.2) {
+      bgm.volume = clamp((DUR - t) / 2.2, 0, 1);
+    } else if (!useFallbackClock) {
+      bgm.volume = 1;
+    }
+    window.renderAt(t);
+    if (t >= DUR) {
+      playing = false;
+      bgm.pause();
+      outroCard.classList.add('show');
+      btnPlay.textContent = 'Putar';
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  async function beginExperience() {
+    if (giftBtn.classList.contains('blown')) return;
+    giftBtn.classList.add('blown');
+    statusMsg.textContent = 'Membuka kado...';
+    statusMsg.classList.remove('error');
+
+    try {
+      bgm.currentTime = SONG_OFFSET;
+      bgm.volume = 1;
+      await bgm.play();
+      useFallbackClock = false;
+    } catch (err) {
+      useFallbackClock = true;
+      fallbackStart = performance.now();
+      statusMsg.textContent = 'Audio tidak dapat diputar otomatis, lanjut mode visual.';
+      statusMsg.classList.add('error');
+    }
+
+    setTimeout(() => {
+      preshow.classList.add('opening');
+      setTimeout(() => preshow.classList.add('hidden'), 700);
+      hud.classList.add('visible');
+      playing = true;
+      btnPlay.textContent = 'Jeda';
+      tick();
+    }, 650);
+  }
+
+  function restartExperience() {
+    cancelAnimationFrame(rafId);
+    outroCard.classList.remove('show');
+    if (!useFallbackClock) {
+      bgm.currentTime = SONG_OFFSET;
+      bgm.volume = 1;
+      bgm.play().catch(() => {});
+    } else {
+      fallbackStart = performance.now();
+    }
+    playing = true;
+    btnPlay.textContent = 'Jeda';
+    tick();
+  }
+
+  giftBtn.addEventListener('click', beginExperience);
+  startCta.addEventListener('click', beginExperience);
+  replayBtn.addEventListener('click', restartExperience);
+  btnRestart.addEventListener('click', restartExperience);
+
+  btnPlay.addEventListener('click', () => {
+    if (playing) {
+      playing = false;
+      cancelAnimationFrame(rafId);
+      bgm.pause();
+      btnPlay.textContent = 'Putar';
+    } else {
+      if (currentT() >= DUR) { restartExperience(); return; }
+      playing = true;
+      if (!useFallbackClock) bgm.play().catch(() => {});
+      btnPlay.textContent = 'Jeda';
+      tick();
+    }
+  });
+
+  btnMute.addEventListener('click', () => {
+    bgm.muted = !bgm.muted;
+    btnMute.textContent = bgm.muted ? 'Mati' : 'Suara';
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && outroCard.classList.contains('show')) {
+      outroCard.classList.remove('show');
+    }
+  });
+}
+
+window.renderAt(0);
+</script>
+</body>
+</html>
